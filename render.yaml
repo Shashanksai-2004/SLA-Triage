@@ -1,0 +1,29 @@
+# Render deployment configuration
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: smart-ticket-triage-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r ../requirements.txt && alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "False"
+      - key: NEON_DATABASE_URL
+        sync: false   # Set this in Render Dashboard → Environment
+      - key: SECRET_KEY
+        generateValue: true
+      - key: MODEL_PATH
+        value: app/ml/artifacts
+      - key: LOG_LEVEL
+        value: INFO
+      - key: ALLOWED_ORIGINS
+        value: '["*"]'

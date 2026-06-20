@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/pyright/main/packages/pyright/schemas/pyrightconfig.schema.json",
+
+  // The source root — Pylance/Pyright will resolve `app.*` from here.
+  "include": ["backend"],
+
+  // Extra search paths (same as include but also covers test imports).
+  "extraPaths": ["backend"],
+
+  "pythonVersion": "3.11",
+  "pythonPlatform": "Windows",
+
+  // "basic" avoids false positives from SQLAlchemy's dynamic column attributes.
+  "typeCheckingMode": "basic",
+
+  // Suppress known-noisy rules for this stack.
+  "reportMissingModuleSource": "none",
+  "reportUnknownMemberType": "none",
+  "reportUnknownVariableType": "none",
+  "reportUnknownArgumentType": "none",
+  "reportAttributeAccessIssue": "warning",
+  "reportGeneralTypeIssues": "warning"
+}

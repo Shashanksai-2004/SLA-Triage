@@ -1,0 +1,35 @@
+{
+  // ─── Python Interpreter ────────────────────────────────────────────────────
+  // Points Pylance to the system Python where all packages are installed.
+  "python.defaultInterpreterPath": "C:\\Python314\\python.exe",
+
+  // ─── Pylance / Pyright ────────────────────────────────────────────────────
+  // Tells Pylance that `app.*` imports resolve from the backend/ subfolder.
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/backend"
+  ],
+
+  // Tells Pylance where user-installed packages live (Python 3.14 user site).
+  "python.analysis.stubPath": "${workspaceFolder}/backend",
+
+  // Relaxed type checking — avoids noise from dynamic SQLAlchemy patterns.
+  "python.analysis.typeCheckingMode": "basic",
+
+  // Auto-import completions resolve from backend/.
+  "python.analysis.autoImportCompletions": true,
+
+  // ─── File Associations ────────────────────────────────────────────────────
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/.pytest_cache": true,
+    "**/app/ml/artifacts/*.joblib": false
+  },
+
+  // ─── Editor ───────────────────────────────────────────────────────────────
+  "editor.formatOnSave": true,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  }
+}
