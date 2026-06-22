@@ -48,29 +48,29 @@ export default function Analytics() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-10 bg-slate-200 dark:bg-slate-800 rounded w-1/4" />
+      <div className="space-y-6">
+        <div className="h-10 shimmer rounded w-1/4" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-48 bg-slate-200 dark:bg-slate-800 rounded-xl" />
+            <div key={i} className="h-48 shimmer rounded-xl" />
           ))}
         </div>
-        <div className="h-96 bg-slate-200 dark:bg-slate-800 rounded-xl" />
+        <div className="h-96 shimmer rounded-xl" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] p-6 text-center">
-        <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-950/30 flex items-center justify-center text-red-650 mb-4">
+      <div className="flex flex-col items-center justify-center min-h-[50vh] p-6 text-center animate-scale-in">
+        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center text-destructive mb-4 shadow-sm">
           <AlertTriangle className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Connection Failure</h2>
-        <p className="text-slate-500 max-w-md mb-6">{error}</p>
+        <h2 className="text-xl font-bold text-foreground mb-2">Connection Failure</h2>
+        <p className="text-muted-foreground font-medium max-w-md mb-6">{error}</p>
         <button 
           onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-all"
+          className="px-6 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-bold shadow-sm transition-colors"
         >
           Retry Load
         </button>
@@ -80,7 +80,7 @@ export default function Analytics() {
 
   // ─── SVG Volume Trend Graph Helper ──────────────────────────────────────────
   const renderVolumeTrendGraph = () => {
-    if (volumeTrend.length === 0) return <div className="text-center py-10 text-xs">No volume data.</div>;
+    if (volumeTrend.length === 0) return <div className="text-center py-10 text-xs font-medium text-muted-foreground">No volume data available.</div>;
     
     // Width and height of SVG viewport
     const width = 800;
@@ -108,20 +108,20 @@ export default function Analytics() {
       : '';
 
     return (
-      <div className="relative w-full overflow-x-auto">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[600px] h-auto overflow-visible">
+      <div className="relative w-full overflow-x-auto custom-scrollbar">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[600px] h-auto overflow-visible group">
           {/* Y Axis grid lines */}
           {[0, 0.25, 0.5, 0.75, 1].map((r, idx) => {
             const y = padding + r * (height - 2 * padding);
             const gridVal = Math.round(maxVal - r * (maxVal - minVal));
             return (
-              <g key={idx} className="opacity-40">
+              <g key={idx}>
                 <line 
                   x1={padding} 
                   y1={y} 
                   x2={width - padding} 
                   y2={y} 
-                  className="stroke-slate-200 dark:stroke-slate-800" 
+                  className="stroke-border/50 transition-colors group-hover:stroke-border" 
                   strokeWidth="1" 
                   strokeDasharray="4 4"
                 />
@@ -129,7 +129,7 @@ export default function Analytics() {
                   x={padding - 10} 
                   y={y + 4} 
                   textAnchor="end" 
-                  className="fill-slate-400 font-semibold text-[10px]"
+                  className="fill-muted-foreground font-bold font-mono text-[10px]"
                 >
                   {gridVal}
                 </text>
@@ -141,17 +141,17 @@ export default function Analytics() {
           {areaD && (
             <path 
               d={areaD} 
-              className="fill-indigo-600/5 dark:fill-indigo-400/10" 
+              className="fill-primary/5 transition-colors duration-500" 
             />
           )}
 
-          {/* Line stroke */}
+          {/* Line stroke with draw animation */}
           {pathD && (
             <path 
               d={pathD} 
               fill="none" 
-              className="stroke-indigo-650 dark:stroke-indigo-400" 
-              strokeWidth="2.5" 
+              className="stroke-primary drop-shadow-[0_4px_10px_rgba(79,70,229,0.3)] transition-all duration-1000 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" 
+              strokeWidth="3" 
               strokeLinecap="round" 
               strokeLinejoin="round"
             />
@@ -164,13 +164,13 @@ export default function Analytics() {
             if (!showDetails) return null;
             
             return (
-              <g key={idx} className="group cursor-pointer">
+              <g key={idx} className="cursor-pointer">
                 <circle 
                   cx={p.x} 
                   cy={p.y} 
                   r="4" 
-                  className="fill-white stroke-indigo-600 dark:stroke-indigo-400 hover:r-6 transition-all duration-150" 
-                  strokeWidth="2"
+                  className="fill-background stroke-primary hover:r-[6px] transition-all duration-300 shadow-sm" 
+                  strokeWidth="2.5"
                 />
                 
                 {/* Custom hover tooltip */}
@@ -195,7 +195,7 @@ export default function Analytics() {
                 x={p.x} 
                 y={height - padding + 20} 
                 textAnchor="middle" 
-                className="fill-slate-400 font-semibold text-[10px]"
+                className="fill-muted-foreground font-bold font-mono text-[10px] uppercase tracking-wider"
               >
                 {shortLabel}
               </text>
@@ -207,29 +207,29 @@ export default function Analytics() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in">
       
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
             Advanced Analytics
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1 text-sm font-medium">
             Historical response trend metrics and agent workload insights.
           </p>
         </div>
 
         {/* Days Filter */}
-        <div className="flex gap-1.5 p-1 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm">
+        <div className="flex gap-2 p-1.5 bg-muted/50 border border-border rounded-xl shadow-sm">
           {[7, 14, 30].map((d) => (
             <button
               key={d}
               onClick={() => setDaysFilter(d)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${
+              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
                 daysFilter === d
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900'
+                  ? 'bg-card text-foreground shadow-sm border border-border'
+                  : 'text-muted-foreground hover:bg-card/50 hover:text-foreground border border-transparent'
               }`}
             >
               {d} Days
@@ -242,28 +242,32 @@ export default function Analytics() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Trend Graph Widget */}
-        <div className="lg:col-span-2 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-indigo-500" />
-              <h3 className="font-bold text-slate-900 dark:text-white">Inbound Ticket Arrival Trend</h3>
+        <div className="lg:col-span-2 p-6 rounded-xl border border-border bg-card shadow-sm space-y-4 animate-slide-up delay-100 relative overflow-hidden">
+          <div className="flex items-center justify-between relative z-10">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <TrendingUp className="w-4.5 h-4.5 text-primary" />
+              </div>
+              <h3 className="font-bold text-foreground text-lg">Inbound Ticket Arrival Trend</h3>
             </div>
-            <span className="text-[10px] uppercase font-bold text-slate-400">Total volume history</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total volume history</span>
           </div>
 
-          <div className="pt-4">
+          <div className="pt-6 relative z-10">
             {renderVolumeTrendGraph()}
           </div>
         </div>
 
         {/* Hourly Volume Distribution (line bar chart) */}
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm space-y-6">
-          <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-indigo-500" />
-            <h3 className="font-bold text-slate-900 dark:text-white">Hourly Arrival Profile</h3>
+        <div className="p-6 rounded-xl border border-border bg-card shadow-sm space-y-6 animate-slide-up delay-200">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center">
+              <Clock className="w-4.5 h-4.5 text-amber-500" />
+            </div>
+            <h3 className="font-bold text-foreground text-lg">Hourly Arrival Profile</h3>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4 pt-2">
             {hourlyVolume.length > 0 ? (
               // Show top hours
               hourlyVolume.slice(0, 6).map((h, idx) => {
@@ -271,14 +275,14 @@ export default function Analytics() {
                 const ratio = ((h.count || 0) / maxH) * 100;
                 
                 return (
-                  <div key={h.hour ?? idx} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-slate-600 dark:text-slate-450">Hour {h.hour}:00 UTC</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-250">{h.count} tickets</span>
+                  <div key={h.hour ?? idx} className="space-y-1.5 group">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span className="text-muted-foreground group-hover:text-amber-500 transition-colors">Hour {h.hour}:00 UTC</span>
+                      <span className="text-foreground font-mono">{h.count} tickets</span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-900 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-indigo-550 dark:bg-indigo-400 rounded-full transition-all duration-350"
+                        className="h-full bg-amber-500 rounded-full transition-all duration-1000 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
                         style={{ width: `${ratio}%` }}
                       />
                     </div>
@@ -286,11 +290,11 @@ export default function Analytics() {
                 );
               })
             ) : (
-              <div className="text-center text-slate-400 py-10 text-xs">No hourly patterns found.</div>
+              <div className="text-center text-muted-foreground py-10 text-sm font-medium">No hourly patterns found.</div>
             )}
           </div>
-          <div className="text-[10px] text-slate-450 border-t border-slate-100 dark:border-slate-800 pt-3">
-            Utilized for staff scheduling during high-volume periods.
+          <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider border-t border-border/50 pt-4 text-center">
+            Utilized for staff scheduling
           </div>
         </div>
       </div>
@@ -299,39 +303,41 @@ export default function Analytics() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Team performance metrics */}
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm space-y-4">
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-indigo-500" />
-            <h3 className="font-bold text-slate-900 dark:text-white">Router Workloads & Team Metrics</h3>
+        <div className="p-6 rounded-xl border border-border bg-card shadow-sm space-y-6 animate-slide-up delay-300">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+              <Users className="w-4.5 h-4.5 text-emerald-500" />
+            </div>
+            <h3 className="font-bold text-foreground text-lg">Router Workloads & Metrics</h3>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-150 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 text-slate-400 font-bold uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Target Team</th>
-                  <th className="py-2.5 px-3">Queue Cases</th>
-                  <th className="py-2.5 px-3">SLA Violations</th>
-                  <th className="py-2.5 px-3 text-right">Avg Response</th>
+                <tr className="border-b border-border bg-muted/30 text-muted-foreground font-black uppercase tracking-wider">
+                  <th className="py-3 px-4">Target Team</th>
+                  <th className="py-3 px-4">Queue Cases</th>
+                  <th className="py-3 px-4">SLA Violations</th>
+                  <th className="py-3 px-4 text-right">Avg Response</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-350">
+              <tbody className="text-sm">
                 {teamPerformance.length > 0 ? (
                   teamPerformance.map((t, idx) => (
-                    <tr key={t.assigned_team || idx} className="hover:bg-slate-50/40 dark:hover:bg-slate-950/20">
-                      <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">{t.assigned_team || 'Unassigned'}</td>
-                      <td className="py-3 px-3">{t.total_tickets || 0}</td>
-                      <td className="py-3 px-3 font-bold text-rose-500">
+                    <tr key={t.assigned_team || idx} className="border-b border-border/40 hover:bg-muted/50 transition-colors">
+                      <td className="py-4 px-4 font-bold text-foreground">{t.assigned_team || 'Unassigned'}</td>
+                      <td className="py-4 px-4 font-mono font-medium">{t.total_tickets || 0}</td>
+                      <td className="py-4 px-4 font-black text-destructive font-mono">
                         {((t.sla_breach_rate || 0) * 100).toFixed(0)}%
                       </td>
-                      <td className="py-3 px-3 text-right font-mono">
+                      <td className="py-4 px-4 text-right font-black text-emerald-500 font-mono">
                         {t.avg_resolution_hours ? `${t.avg_resolution_hours.toFixed(1)}h` : '12.0h'}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-1000">No team metrics available.</td>
+                    <td colSpan={4} className="py-10 text-center text-muted-foreground font-medium text-sm">No team metrics available.</td>
                   </tr>
                 )}
               </tbody>
@@ -340,39 +346,41 @@ export default function Analytics() {
         </div>
 
         {/* Category distribution performance */}
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm space-y-4">
-          <div className="flex items-center gap-2">
-            <FolderOpen className="w-5 h-5 text-indigo-500" />
-            <h3 className="font-bold text-slate-900 dark:text-white">Classification Performance</h3>
+        <div className="p-6 rounded-xl border border-border bg-card shadow-sm space-y-6 animate-slide-up delay-400">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center">
+              <FolderOpen className="w-4.5 h-4.5 text-indigo-500" />
+            </div>
+            <h3 className="font-bold text-foreground text-lg">Classification Performance</h3>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-150 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/20 text-slate-400 font-bold uppercase tracking-wider">
-                  <th className="py-2.5 px-3">Classified Category</th>
-                  <th className="py-2.5 px-3">Aggregated volume</th>
-                  <th className="py-2.5 px-3">SLA Violations</th>
-                  <th className="py-2.5 px-3 text-right">Avg Response</th>
+                <tr className="border-b border-border bg-muted/30 text-muted-foreground font-black uppercase tracking-wider">
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Volume</th>
+                  <th className="py-3 px-4">SLA Violations</th>
+                  <th className="py-3 px-4 text-right">Avg Response</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-350">
+              <tbody className="text-sm">
                 {categoryStats.length > 0 ? (
                   categoryStats.map((c, idx) => (
-                    <tr key={c.category || idx} className="hover:bg-slate-50/40 dark:hover:bg-slate-950/20">
-                      <td className="py-3 px-3 font-semibold text-slate-900 dark:text-white">{c.category || 'Other'}</td>
-                      <td className="py-3 px-3">{c.total_tickets || 0}</td>
-                      <td className="py-3 px-3 font-bold text-rose-500">
+                    <tr key={c.category || idx} className="border-b border-border/40 hover:bg-muted/50 transition-colors">
+                      <td className="py-4 px-4 font-bold text-foreground">{c.category || 'Other'}</td>
+                      <td className="py-4 px-4 font-mono font-medium">{c.total_tickets || 0}</td>
+                      <td className="py-4 px-4 font-black text-destructive font-mono">
                         {((c.sla_breach_rate || 0) * 100).toFixed(0)}%
                       </td>
-                      <td className="py-3 px-3 text-right font-mono">
+                      <td className="py-4 px-4 text-right font-black text-indigo-500 font-mono">
                         {c.avg_resolution_hours ? `${c.avg_resolution_hours.toFixed(1)}h` : '12.0h'}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-slate-1000">No category stats available.</td>
+                    <td colSpan={4} className="py-10 text-center text-muted-foreground font-medium text-sm">No category stats available.</td>
                   </tr>
                 )}
               </tbody>

@@ -98,7 +98,7 @@ export default function Tickets() {
 
   const closeDrawer = () => {
     setDrawerOpen(false);
-    setCreatedTicketResult(null);
+    setTimeout(() => setCreatedTicketResult(null), 300); // wait for animation
   };
 
   // Debounced search / client filtering
@@ -108,80 +108,90 @@ export default function Tickets() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto relative">
+    <div className="space-y-6 animate-fade-in relative">
       
       {/* Header section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
             Tickets Directory
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1 text-sm font-medium">
             Browse, search, and edit active triage routes.
           </p>
         </div>
         <button
           onClick={() => setDrawerOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-750 text-white rounded-lg text-sm font-semibold transition-all self-start sm:self-auto shadow-sm"
+          className="group flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-semibold transition-all self-start sm:self-auto shadow-sm hover:shadow-md hover:shadow-primary/20"
         >
-          <Plus className="w-4.5 h-4.5" />
+          <Plus className="w-4.5 h-4.5 group-hover:rotate-90 transition-transform" />
           Create Ticket
         </button>
       </div>
 
       {/* Toolbar filters */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center bg-card p-4 rounded-xl border border-border shadow-sm">
         
         {/* Search */}
-        <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative">
-          <Search className="w-4.5 h-4.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative group">
+          <Search className="w-4.5 h-4.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-primary transition-colors" />
           <input
             type="text"
             placeholder="Search tickets by text or ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-10 pr-4 py-2 bg-muted/50 hover:bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background transition-all"
           />
         </form>
 
         {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-slate-450 font-medium">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
-            <span>Filters:</span>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-bold uppercase tracking-wider">
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Filters</span>
           </div>
 
           {/* Status filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          >
-            <option value="">All Statuses</option>
-            <option value="Open">Open</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Resolved">Resolved</option>
-            <option value="Closed">Closed</option>
-          </select>
+          <div className="relative">
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="appearance-none pl-3 pr-8 py-2 bg-muted/50 hover:bg-muted border border-border rounded-lg text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer transition-colors"
+            >
+              <option value="">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+              <ChevronRight className="w-3 h-3 rotate-90" />
+            </div>
+          </div>
 
           {/* Priority filter */}
-          <select
-            value={priorityFilter}
-            onChange={(e) => {
-              setPriorityFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          >
-            <option value="">All Priorities</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Critical">Critical</option>
-          </select>
+          <div className="relative">
+            <select
+              value={priorityFilter}
+              onChange={(e) => {
+                setPriorityFilter(e.target.value);
+                setPage(1);
+              }}
+              className="appearance-none pl-3 pr-8 py-2 bg-muted/50 hover:bg-muted border border-border rounded-lg text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer transition-colors"
+            >
+              <option value="">All Priorities</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+              <ChevronRight className="w-3 h-3 rotate-90" />
+            </div>
+          </div>
 
           {/* Clear Button */}
           {(statusFilter || priorityFilter || searchTerm) && (
@@ -192,29 +202,33 @@ export default function Tickets() {
                 setSearchTerm('');
                 setPage(1);
               }}
-              className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+              className="text-xs text-muted-foreground hover:text-foreground font-bold hover:underline transition-colors px-2 py-1"
             >
-              Reset Filters
+              Reset
             </button>
           )}
         </div>
       </div>
 
       {/* Main Table */}
-      <div className="bg-white dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden relative">
         {loading ? (
-          <div className="p-12 text-center text-slate-500 dark:text-slate-400 space-y-4 animate-pulse">
-            <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-1/3 mx-auto" />
-            <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-1/2 mx-auto" />
-            <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-1/4 mx-auto" />
+          <div className="p-12 space-y-4">
+            <div className="h-10 shimmer rounded w-full mx-auto" />
+            <div className="h-10 shimmer rounded w-full mx-auto" />
+            <div className="h-10 shimmer rounded w-full mx-auto" />
+            <div className="h-10 shimmer rounded w-full mx-auto" />
+            <div className="h-10 shimmer rounded w-full mx-auto" />
           </div>
         ) : error ? (
-          <div className="p-12 text-center text-rose-500 font-semibold flex flex-col items-center justify-center gap-2">
-            <AlertTriangle className="w-8 h-8 text-rose-500" />
-            <span>{error}</span>
+          <div className="p-12 text-center flex flex-col items-center justify-center gap-2">
+            <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center text-destructive mb-2">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <span className="font-bold text-foreground">{error}</span>
             <button 
               onClick={fetchTickets}
-              className="mt-4 px-4 py-2 bg-indigo-600 text-white text-xs rounded-lg hover:bg-indigo-755 transition-colors"
+              className="mt-4 px-4 py-2 bg-primary text-primary-foreground text-xs font-semibold rounded-lg hover:bg-primary/90 transition-colors shadow-sm"
             >
               Retry
             </button>
@@ -223,69 +237,69 @@ export default function Tickets() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-150 dark:border-slate-800 bg-slate-100/30 dark:bg-slate-950/20 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3.5 px-6">ID</th>
-                  <th className="py-3.5 px-6">Support Issue</th>
-                  <th className="py-3.5 px-6">Tier</th>
-                  <th className="py-3.5 px-6">Priority</th>
-                  <th className="py-3.5 px-6">Status</th>
-                  <th className="py-3.5 px-6">ML Category</th>
-                  <th className="py-3.5 px-6">SLA Status</th>
-                  <th className="py-3.5 px-6 text-right">Actions</th>
+                <tr className="border-b border-border bg-muted/30 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  <th className="py-4 px-6 w-32">ID</th>
+                  <th className="py-4 px-6 w-1/3">Support Issue</th>
+                  <th className="py-4 px-6">Tier</th>
+                  <th className="py-4 px-6">Priority</th>
+                  <th className="py-4 px-6">Status</th>
+                  <th className="py-4 px-6">ML Category</th>
+                  <th className="py-4 px-6">SLA Status</th>
+                  <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <tbody className="text-sm">
                 {filteredTickets.length > 0 ? (
-                  filteredTickets.map((t) => (
-                    <tr key={t.id} className="hover:bg-slate-50/20 dark:hover:bg-slate-950/20 transition-colors">
-                      <td className="py-4 px-6 font-mono text-xs font-bold text-slate-900 dark:text-white">
+                  filteredTickets.map((t, idx) => (
+                    <tr 
+                      key={t.id} 
+                      className={`border-b border-border/40 hover:bg-muted/50 transition-colors group animate-slide-up delay-${(idx % 10 + 1) * 100}`}
+                    >
+                      <td className="py-4 px-6 font-mono text-xs font-bold text-foreground">
                         {t.ticket_id}
                       </td>
-                      <td className="py-4 px-6 max-w-xs truncate text-slate-700 dark:text-slate-350">
+                      <td className="py-4 px-6 max-w-[240px] truncate text-foreground font-medium">
                         {t.ticket_text}
                       </td>
-                      <td className="py-4 px-6 font-medium text-slate-600 dark:text-slate-400">
+                      <td className="py-4 px-6 font-semibold text-muted-foreground text-xs">
                         {t.customer_type}
                       </td>
                       <td className="py-4 px-6">
-                        <span className={`px-2 py-1 rounded text-xs font-semibold ${
-                          t.priority === 'Critical' 
-                            ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/30'
-                            : t.priority === 'High' 
-                            ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/30'
-                            : t.priority === 'Medium'
-                            ? 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30'
-                            : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800'
-                        }`}>
-                          {t.priority}
-                        </span>
+                        <div className="flex items-center">
+                          <span className={`w-1.5 h-4 rounded-sm mr-2 ${
+                            t.priority === 'Critical' ? 'bg-destructive' :
+                            t.priority === 'High' ? 'bg-amber-500' :
+                            t.priority === 'Medium' ? 'bg-primary' : 'bg-muted-foreground'
+                          }`} />
+                          <span className="font-bold text-foreground text-xs">{t.priority}</span>
+                        </div>
                       </td>
                       <td className="py-4 px-6">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                           t.status === 'Resolved' || t.status === 'Closed'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900/20'
+                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                             : t.status === 'In Progress'
-                            ? 'bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900/20'
-                            : 'bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border-indigo-100 dark:border-indigo-900/20'
+                            ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                            : 'bg-primary/10 text-primary border-primary/20'
                         }`}>
                           {t.status}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-slate-600 dark:text-slate-400">
+                      <td className="py-4 px-6 text-muted-foreground font-medium text-xs">
                         <span className="flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                          <Sparkles className="w-3.5 h-3.5 text-primary shrink-0 opacity-70" />
                           {t.category || 'Auto-Routing...'}
                         </span>
                       </td>
                       <td className="py-4 px-6">
                         {t.sla_breached ? (
-                          <span className="text-xs font-semibold text-rose-500 dark:text-rose-455 flex items-center gap-1">
-                            <AlertTriangle className="w-4 h-4" />
+                          <span className="text-xs font-bold text-destructive flex items-center gap-1.5">
+                            <AlertTriangle className="w-3.5 h-3.5" />
                             Breached
                           </span>
                         ) : (
-                          <span className="text-xs font-semibold text-emerald-500 dark:text-emerald-455 flex items-center gap-1">
-                            <CheckCircle2 className="w-4 h-4" />
+                          <span className="text-xs font-bold text-emerald-500 flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
                             On-Time
                           </span>
                         )}
@@ -293,7 +307,7 @@ export default function Tickets() {
                       <td className="py-4 px-6 text-right">
                         <Link
                           to={`/tickets/${t.ticket_id}`}
-                          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300"
+                          className="text-xs font-bold text-primary hover:text-primary/80 opacity-0 group-hover:opacity-100 transition-opacity flex justify-end items-center gap-1"
                         >
                           View Details
                         </Link>
@@ -302,7 +316,7 @@ export default function Tickets() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan={8} className="py-16 text-center text-muted-foreground font-medium text-sm">
                       No tickets matching the current criteria.
                     </td>
                   </tr>
@@ -313,22 +327,22 @@ export default function Tickets() {
         )}
 
         {/* Pagination controls */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/10">
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Page {page} of {totalPages}
+        <div className="p-4 border-t border-border flex items-center justify-between bg-muted/10">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Page <span className="text-foreground">{page}</span> of {totalPages}
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="p-2 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none rounded-lg"
+              className="p-2 border border-border bg-card text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="p-2 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 disabled:pointer-events-none rounded-lg"
+              className="p-2 border border-border bg-card text-foreground hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-sm"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -336,29 +350,39 @@ export default function Tickets() {
         </div>
       </div>
 
-      {/* Slide-over Triage Panel (Create Ticket) */}
-      <div className={`fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-white dark:bg-slate-950 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transform transition-transform duration-350 ease-in-out ${
+      {/* Slide-over Triage Panel (Create Ticket) - Backdrop */}
+      {drawerOpen && (
+        <div 
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity animate-fade-in"
+          onClick={closeDrawer}
+        />
+      )}
+
+      {/* Slide-over Triage Panel */}
+      <div className={`fixed inset-y-0 right-0 z-50 w-full max-w-md bg-card border-l border-border shadow-2xl flex flex-col transform transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] ${
         drawerOpen ? 'translate-x-0' : 'translate-x-full'
       }`}>
         {/* Drawer Header */}
-        <div className="h-16 px-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/30">
+        <div className="h-16 px-6 border-b border-border flex items-center justify-between bg-muted/30">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-indigo-650" />
-            <h3 className="font-bold text-slate-900 dark:text-white">Create Support Ticket</h3>
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-4 h-4 text-primary" />
+            </div>
+            <h3 className="font-bold text-foreground">Create Support Ticket</h3>
           </div>
-          <button onClick={closeDrawer} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
-            <X className="w-5 h-5 text-slate-500" />
+          <button onClick={closeDrawer} className="p-2 hover:bg-muted text-muted-foreground hover:text-foreground rounded-lg transition-colors">
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Drawer Content */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 scroll-smooth">
           {!createdTicketResult ? (
-            <form onSubmit={handleCreateTicket} className="space-y-5">
+            <form onSubmit={handleCreateTicket} className="space-y-6 animate-fade-in">
               
               {/* Ticket Text */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Support Issue Description *
                 </label>
                 <textarea
@@ -367,13 +391,13 @@ export default function Tickets() {
                   value={newTicketText}
                   onChange={(e) => setNewTicketText(e.target.value)}
                   rows={6}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full px-4 py-3 bg-muted/30 hover:bg-muted/50 border border-border rounded-xl text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background transition-all resize-none shadow-sm"
                 />
               </div>
 
-              {/* Priority */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {/* Priority Toggle */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Priority level *
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -382,10 +406,10 @@ export default function Tickets() {
                       key={p}
                       type="button"
                       onClick={() => setNewPriority(p as any)}
-                      className={`py-2 text-xs font-semibold rounded-lg border text-center transition-all ${
+                      className={`py-2 text-xs font-bold rounded-lg border text-center transition-all ${
                         newPriority === p
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'bg-foreground text-background border-foreground shadow-md scale-105'
+                          : 'bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground'
                       }`}
                     >
                       {p}
@@ -395,124 +419,131 @@ export default function Tickets() {
               </div>
 
               {/* Customer tier */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Customer Subscription Tier *
                 </label>
-                <select
-                  value={newCustomerType}
-                  onChange={(e) => setNewCustomerType(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                  <option value="Free">Free</option>
-                  <option value="Standard">Standard</option>
-                  <option value="Premium">Premium</option>
-                  <option value="Enterprise">Enterprise (Highest Priority)</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={newCustomerType}
+                    onChange={(e) => setNewCustomerType(e.target.value as any)}
+                    className="appearance-none w-full px-4 py-3 bg-muted/30 hover:bg-muted/50 border border-border rounded-xl text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer transition-colors shadow-sm"
+                  >
+                    <option value="Free">Free Tier</option>
+                    <option value="Standard">Standard Tier</option>
+                    <option value="Premium">Premium Tier</option>
+                    <option value="Enterprise">Enterprise (Highest Priority)</option>
+                  </select>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-muted-foreground">
+                    <ChevronRight className="w-4 h-4 rotate-90" />
+                  </div>
+                </div>
               </div>
 
               {/* Customer Email */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Customer Contact Email
                 </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <div className="relative group">
+                  <Mail className="w-4.5 h-4.5 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-primary transition-colors" />
                   <input
                     type="email"
                     placeholder="user@example.com"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full pl-11 pr-4 py-3 bg-muted/30 hover:bg-muted/50 border border-border rounded-xl text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:bg-background transition-all shadow-sm"
                   />
                 </div>
               </div>
 
               {/* Submit */}
-              <button
-                type="submit"
-                disabled={submitting || newTicketText.length < 10}
-                className="w-full mt-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                {submitting ? (
-                  <>
-                    <div className="w-4.5 h-4.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Auto-Routing Triage...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4.5 h-4.5" />
-                    <span>Submit & Run Auto-Triage</span>
-                  </>
-                )}
-              </button>
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  disabled={submitting || newTicketText.length < 10}
+                  className="w-full py-3.5 bg-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed text-primary-foreground text-sm font-bold rounded-xl shadow-md hover:shadow-primary/20 transition-all flex items-center justify-center gap-2 group"
+                >
+                  {submitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Auto-Routing Triage...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                      <span>Submit & Run Auto-Triage</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
             </form>
           ) : (
             
             /* Triage classification details popup after submit */
-            <div className="space-y-6 animate-fade-in">
-              <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/30 flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                  <Sparkles className="w-5 h-5" />
+            <div className="space-y-6 animate-scale-in origin-top">
+              <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center text-center gap-3">
+                <div className="w-14 h-14 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500">
+                  <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-indigo-950 dark:text-indigo-350">Auto-Routing Successful</h4>
-                  <p className="text-xs text-indigo-700 dark:text-indigo-400 mt-0.5">
-                    Ticket <span className="font-mono font-bold">{createdTicketResult.ticket_id}</span> has been processed by the triage model.
+                  <h4 className="font-bold text-foreground text-lg">Auto-Routing Successful</h4>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Ticket <span className="font-mono font-bold text-foreground">{createdTicketResult.ticket_id}</span> has been processed.
                   </p>
                 </div>
               </div>
 
               {/* Prediction details grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Classified Category</span>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Classified Category</span>
+                  <div className="text-sm font-bold text-foreground mt-1 truncate">
                     {createdTicketResult.category || 'Other'}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Assigned Team</span>
-                  <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-1">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 shadow-sm">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-primary">Assigned Team</span>
+                  <div className="text-sm font-bold text-primary mt-1 truncate">
                     {createdTicketResult.assigned_team || 'General Support'}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Est. Resolution Time</span>
-                  <div className="text-sm font-bold text-slate-900 dark:text-white mt-1">
+                <div className="p-4 rounded-xl bg-card border border-border shadow-sm">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Est. Resolution Time</span>
+                  <div className="text-sm font-bold text-foreground mt-1 font-mono">
                     {createdTicketResult.resolution_hours ? `${createdTicketResult.resolution_hours.toFixed(1)}h` : '12.0h'}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">SLA Breach Prob</span>
-                  <div className="text-sm font-bold mt-1 text-slate-900 dark:text-white">
-                    {createdTicketResult.sla_breached ? 'High Risk (Breached)' : 'Low Risk'}
+                <div className={`p-4 rounded-xl border shadow-sm ${createdTicketResult.sla_breached ? 'bg-destructive/10 border-destructive/20' : 'bg-emerald-500/10 border-emerald-500/20'}`}>
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">SLA Breach Prob</span>
+                  <div className={`text-sm font-bold mt-1 ${createdTicketResult.sla_breached ? 'text-destructive' : 'text-emerald-500'}`}>
+                    {createdTicketResult.sla_breached ? 'High Risk' : 'Low Risk'}
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1.5 p-4 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Raw Ticket Text</span>
-                <p className="text-xs text-slate-650 dark:text-slate-350 leading-relaxed font-mono">
+              <div className="space-y-2 p-4 rounded-xl bg-muted/30 border border-border">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">Raw Ticket Text</span>
+                <p className="text-xs text-foreground leading-relaxed font-mono truncate whitespace-pre-wrap max-h-24 overflow-hidden">
                   {createdTicketResult.ticket_text}
                 </p>
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 pt-2">
                 <Link
                   to={`/tickets/${createdTicketResult.ticket_id}`}
                   onClick={closeDrawer}
-                  className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold text-center transition-all"
+                  className="flex-1 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold text-center transition-all shadow-sm"
                 >
-                  Edit Routing Route
+                  Edit Routing
                 </Link>
                 <button
                   onClick={closeDrawer}
-                  className="flex-1 py-2.5 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all"
+                  className="flex-1 py-3 border border-border bg-card hover:bg-muted text-foreground rounded-xl text-sm font-bold transition-all shadow-sm"
                 >
                   Done
                 </button>
