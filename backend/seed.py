@@ -99,13 +99,6 @@ def seed_data():
     
     try:
         # Clear existing data
-        print("Clearing existing database tables...")
-        db.query(Prediction).delete()
-        db.query(Ticket).delete()
-        db.query(ApiLog).delete()
-        db.commit()
-        print("Existing data cleared successfully.")
-        
         # Generate new tickets
         print("Generating 80 new tickets with realistic predictions...")
         
